@@ -1,0 +1,500 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Research Report API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/reports": {
+      "post": {
+        "operationId": "createReport",
+        "summary": "Research a topic and return a cited report",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "topic"
+                ],
+                "properties": {
+                  "topic": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "pattern": "\\S"
+                  }
+                }
+              },
+              "examples": {
+                "heatPump": {
+                  "value": {
+                    "topic": "How do heat pumps work?"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Finished synchronously. Empty evidence is a successful research outcome.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/CompletedReport"
+                    },
+                    {
+                      "$ref": "#/components/schemas/EmptyReport"
+                    }
+                  ]
+                },
+                "examples": {
+                  "completed": {
+                    "value": {
+                      "status": "completed",
+                      "topic": "How do heat pumps work?",
+                      "findings": [
+                        {
+                          "text": "Heat pumps use energy to transfer heat from a colder area to a warmer one.",
+                          "sourceIds": [
+                            1
+                          ]
+                        }
+                      ],
+                      "sources": [
+                        {
+                          "id": 1,
+                          "title": "Heat pump",
+                          "url": "https://en.wikipedia.org/wiki/Heat_pump"
+                        }
+                      ],
+                      "markdown": "# How do heat pumps work?\n\n- Heat pumps use energy to transfer heat from a colder area to a warmer one. [[1]](https://en.wikipedia.org/wiki/Heat_pump)\n\n## Sources\n\n- [Heat pump](https://en.wikipedia.org/wiki/Heat_pump)"
+                    }
+                  },
+                  "empty": {
+                    "value": {
+                      "status": "insufficient_evidence",
+                      "topic": "An obscure topic",
+                      "findings": [],
+                      "sources": [],
+                      "markdown": "# An obscure topic\n\nInsufficient source material for this topic."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Supply a JSON object with a nonblank topic of at most 500 characters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "const": "invalid_request"
+                        },
+                        "message": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "Supply a JSON object with a nonblank topic of at most 500 characters."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Send the request as application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "const": "unsupported_media_type"
+                        },
+                        "message": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "error": {
+                        "code": "unsupported_media_type",
+                        "message": "Send the request as application/json."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "const": "rate_limited"
+                        },
+                        "message": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "error": {
+                        "code": "rate_limited",
+                        "message": "Too many requests. Try again later."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unable to generate the report.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "const": "internal_error"
+                        },
+                        "message": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "error": {
+                        "code": "internal_error",
+                        "message": "Unable to generate the report."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Research provider failed to return usable data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "const": "upstream_error"
+                        },
+                        "message": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "error": {
+                        "code": "upstream_error",
+                        "message": "Research provider failed to return usable data."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Research provider timed out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "const": "upstream_timeout"
+                        },
+                        "message": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "error": {
+                        "code": "upstream_timeout",
+                        "message": "Research provider timed out."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Finding": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "sourceIds"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceIds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            }
+          }
+        }
+      },
+      "Source": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "url"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          }
+        }
+      },
+      "CompletedReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "topic",
+          "findings",
+          "sources",
+          "markdown"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "completed"
+          },
+          "topic": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": "\\S"
+          },
+          "findings": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          },
+          "markdown": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "EmptyReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "topic",
+          "findings",
+          "sources",
+          "markdown"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "insufficient_evidence"
+          },
+          "topic": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": "\\S"
+          },
+          "findings": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 0,
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 0,
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          },
+          "markdown": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}
